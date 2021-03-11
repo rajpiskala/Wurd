@@ -32,13 +32,19 @@ bool StudentSpellCheck::load(std::string dictionaryFile) {
 	while (infile.get(ch)) {
 		switch (ch) {
 			// Detect line break, insert, reset accumulator
-		case '\n': m_root->insert(acc); acc = ""; break;
+		case '\n':
+			// Don't try to insert empty string
+			if (acc.size() > 0) m_root->insert(acc);
+			acc = ""; break;
 			// Detect tab, convert to 4 spaces
 		case '\t': acc.append("    ");
 			// Do nothing if see \r
 		case '\r': break;
 			// Default is to add to accumulator
-		default: acc.push_back(ch); break;
+		default:
+			// Only accumulate valid characters
+			if (m_root->isValidChar(ch)) acc.push_back(ch);
+			break;
 		}
 	}
 
